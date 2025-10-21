@@ -1,0 +1,3 @@
+-- events_policies.sql (removed)
+-- Events policies removed. File retained as a placeholder to avoid accidental re-creation.
+-- Restore from git history if you need to reapply them later.

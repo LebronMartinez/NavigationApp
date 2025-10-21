@@ -1,20 +1,41 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, TextInput, KeyboardAvoidingView, Platform, Image } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, TextInput, KeyboardAvoidingView, Platform, Alert, ActivityIndicator } from 'react-native';
 import { Ionicons, MaterialIcons } from '@expo/vector-icons';
+import { supabase } from '../supabaseClient';
+import { useAuth } from '../context/AuthContext';
 
 export default function LoginScreen({ navigation }) {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
 
-  const handleLogin = () => {
-    // You can add real authentication here
-    if (email && password) {
-      navigation.replace('Map');
-    } else {
-      alert('Please enter email and password');
+  const { signInAsGuest } = useAuth();
+
+  const handleLogin = async () => {
+    if (!email || !password) {
+      Alert.alert('Missing credentials', 'Please enter email and password');
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        // For common errors show friendly message
+        Alert.alert('Login failed', error.message || 'Unable to sign in');
+      } else if (data?.user) {
+        // Successful login - auth state listener will switch stacks, no direct navigate here
+        return;
+      } else {
+        Alert.alert('Login', 'Unexpected response from authentication');
+      }
+    } catch (err) {
+      Alert.alert('Error', String(err));
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -63,23 +84,36 @@ export default function LoginScreen({ navigation }) {
             />
           </TouchableOpacity>
         </View>
-        <TouchableOpacity style={styles.forgotButton} onPress={() => alert('Forgot password?')}> 
+        <TouchableOpacity style={styles.forgotButton} onPress={() => navigation.navigate('ForgotPassword')}> 
           <Text style={styles.forgotText}>Forgot Password?</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={styles.loginButton}
           onPress={handleLogin}
+          disabled={loading}
         >
-          <Text style={styles.loginText}>Login</Text>
+          {loading ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.loginText}>Login</Text>
+          )}
         </TouchableOpacity>
         <View style={styles.dividerContainer}>
           <View style={styles.divider} />
           <Text style={styles.orText}>OR</Text>
           <View style={styles.divider} />
         </View>
+        <TouchableOpacity style={styles.signUpLink} onPress={() => navigation.navigate('SignUp')}>
+          <Text style={styles.signUpText}>Don't have an account? Create one</Text>
+        </TouchableOpacity>
         <TouchableOpacity
           style={styles.guestButton}
-          onPress={() => navigation.replace('Map')}
+          onPress={() => {
+            Alert.alert('Continue as Guest', 'You will be signed in as a guest and some features may be restricted. Continue?', [
+              { text: 'Cancel', style: 'cancel' },
+              { text: 'Continue', onPress: () => signInAsGuest() },
+            ]);
+          }}
         >
           <Ionicons name="person" size={20} color="#294133" style={{ marginRight: 8 }} />
           <Text style={styles.guestText}>Continue as Guest</Text>
@@ -225,5 +259,12 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     letterSpacing: 0.5,
+  },
+  signUpLink: {
+    marginTop: 10,
+  },
+  signUpText: {
+    color: '#294133',
+    textDecorationLine: 'underline',
   },
 });

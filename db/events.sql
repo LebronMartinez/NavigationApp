@@ -1,0 +1,7 @@
+-- events.sql (removed)
+-- Events feature SQL removed. File retained as a placeholder to avoid migration tooling errors.
+-- events.sql removed
+-- The Events feature has been intentionally removed from this project.
+-- If you need to restore event database objects later, re-create them from your backup
+-- or contact the project maintainer. Keeping this file present as a note to avoid
+-- accidental re-introduction of event SQL during automated migrations.

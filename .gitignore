@@ -7,6 +7,8 @@ node_modules/
 .expo/
 dist/
 web-build/
+.expo-shared/
+app/config.js
 expo-env.d.ts
 
 # Native
